@@ -53,7 +53,7 @@ function render(){
  let k="",c="";
  for(const key of ["nifty","nasdaq"]){const s=D[key],m=moodScore(s),last=s[s.length-1],prev=s[s.length-2];
   const ch=(last[1]/prev[1]-1)*100;
-  k+=`<div class="kpi"><span>${names[key]}</span><b style="color:${color(m.score)}">${Math.round(m.score)} · ${moodLabel(m.score)}</b><span>${last[1].toLocaleString("en-IN")} (${ch>=0?"+":""}${ch.toFixed(2)}%) on ${last[0]}</span>${spark(s)}</div>`;
+  k+=`<div class="kpi"><span>${names[key]}</span><b style="color:${color(m.score)}">${Math.round(m.score)}, ${moodLabel(m.score)}</b><span>${last[1].toLocaleString("en-IN")} (${ch>=0?"+":""}${ch.toFixed(2)}%) on ${last[0]}</span>${spark(s)}</div>`;
   c+=`<h2 style="margin-top:6px">${names[key]}</h2>`+Object.entries(m.components).map(([n,v])=>`<div style="display:flex;align-items:center;gap:10px;margin:5px 0"><span style="width:250px;font-size:.85rem">${n}</span><div class="bar" style="flex:1"><i style="left:0;width:${v}%;background:${color(v)}"></i></div><span style="width:28px;text-align:right">${Math.round(v)}</span></div>`).join("");}
  $("moods").innerHTML=k;$("comps").innerHTML=c;
  const ll=leadLag(D.nifty,D.nasdaq),f=x=>Number.isFinite(x)?x.toFixed(1)+"%":"n/a";
@@ -71,7 +71,7 @@ function newRound(){const key=Math.random()<.5?"nifty":"nasdaq",s=D[key],end=Mat
 document.querySelectorAll("button[data-g]").forEach(b=>b.onclick=()=>{if(!round)return;const st=load("g",{n:0,ok:0,streak:0,best:0});st.n++;
  const ok=b.dataset.g===round.truth;if(ok){st.ok++;st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;save("g",st);
  $("gres").innerHTML=(ok?'<span class="good">Right.</span> ':'<span class="bad">Not quite.</span> ')+`That was the ${round.key==="nifty"?"Nifty":"Nasdaq"}, mood score ${Math.round(round.score)} (${round.truth}).`;
- $("gscore").textContent=`Score ${st.ok} of ${st.n} · streak ${st.streak} · best ${st.best}`;setTimeout(newRound,1600);});
+ $("gscore").textContent=`Score ${st.ok} of ${st.n}, streak ${st.streak}, best ${st.best}`;setTimeout(newRound,1600);});
 // Game 2
 function callUI(){const s=D.nifty,last=s[s.length-1];let c=load("call",null),rec=load("rec",{n:0,ok:0,streak:0});let msg="";
  if(c&&last[0]>c.date){const nxt=s.find(p=>p[0]>c.date),was=s.find(p=>p[0]===c.date)||{1:c.close};const up=nxt[1]>c.close,ok=(c.pick==="up")===up;
@@ -86,5 +86,5 @@ $("up").onclick=()=>pick("up");$("down").onclick=()=>pick("down");
 fetch("data.json?"+Date.now()).then(r=>r.json()).catch(()=>({demo:true,series:{}})).then(d=>{
  if(d.series&&d.series.nifty&&d.series.nifty.length>260&&d.series.nasdaq&&d.series.nasdaq.length>260){D=d.series;demo=!!d.demo;}
  else{demo=true;D={nifty:demoSeries(11,22000,0.0004,0.009,520,"2024-01-01"),nasdaq:demoSeries(5,15000,0.0006,0.013,520,"2024-01-01")};}
- render();newRound();const st=load("g",null);if(st)$("gscore").textContent=`Score ${st.ok} of ${st.n} · streak ${st.streak} · best ${st.best}`;});
+ render();newRound();const st=load("g",null);if(st)$("gscore").textContent=`Score ${st.ok} of ${st.n}, streak ${st.streak}, best ${st.best}`;});
 </script></body></html>
